@@ -1,0 +1,15 @@
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\bin\Release\net8.0\TechNotes.Application.deps.json
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\bin\Release\net8.0\TechNotes.Application.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\bin\Release\net8.0\TechNotes.Application.pdb
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\bin\Release\net8.0\TechNotes.Domain.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\bin\Release\net8.0\TechNotes.Domain.pdb
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNotes.Application.csproj.AssemblyReference.cache
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNotes.Application.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNotes.Application.AssemblyInfoInputs.cache
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNotes.Application.AssemblyInfo.cs
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNotes.Application.csproj.CoreCompileInputs.cache
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNote.697A0D8E.Up2Date
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNotes.Application.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\refint\TechNotes.Application.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\TechNotes.Application.pdb
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Application\obj\Release\net8.0\ref\TechNotes.Application.dll

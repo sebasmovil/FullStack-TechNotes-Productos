@@ -1,0 +1,56 @@
+﻿@page "/"
+
+
+<div class="container mx-auto px-4 py-8">
+    @* Hero con degradado de seguridad y tus botones funcionales *@
+    <div class="relative w-full rounded-3xl shadow-xl mb-12 overflow-hidden" 
+         style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 450px; position: relative;">
+        
+        @* VIDEO: Usamos un link de respaldo muy liviano *@
+        <video controls class="img-fluid rounded shadow">
+         <source src="image/Institucional IMS NUEVO.mp4" type="video/mp4">
+            Tu navegador no soporta el video.
+         </video>
+
+        @* CONTENIDO: Aseguramos que el texto y botones siempre estén al frente *@
+        <div class="relative z-10 flex flex-col items-center justify-center text-center p-8" style="min-height: 450px;">
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-4" style="text-shadow: 0px 4px 12px rgba(0,0,0,0.5);">
+                IMS-STOCK
+            </h1>
+            <p class="text-lg text-slate-200 max-w-2xl font-medium mb-10">
+                Gestión integral de inventario técnico, tareas y administración de infraestructura de red para IMS Company.
+            </p>
+
+            @* Tus botones que ya funcionan (mantenemos las clases del NoteLayout) *@
+            <div class="flex items-center gap-4">
+                <a class="rounded-lg bg-slate-100 px-8 py-3 text-sm font-bold text-slate-600 hover:bg-white hover:scale-105 transition shadow-lg"
+                   href="/admin/productos" style="text-decoration: none;">
+                    Ver Inventario
+                </a>
+                <a class="rounded-lg bg-slate-100 px-8 py-3 text-sm font-bold text-slate-600 hover:bg-white hover:scale-105 transition shadow-lg"
+                   href="/notes" style="text-decoration: none;">
+                    Ver Tareas
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Grilla de tarjetas informativas *@
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-8 bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition">
+            <div class="text-blue-600 mb-4 text-2xl font-bold">01</div>
+            <h3 class="text-xl font-bold text-slate-800">Inventario</h3>
+            <p class="text-slate-500 mt-2 text-sm">Control total de stock, series y estados de equipos técnicos.</p>
+        </div>
+        <div class="p-8 bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition">
+            <div class="text-blue-600 mb-4 text-2xl font-bold">02</div>
+            <h3 class="text-xl font-bold text-slate-800">Tareas</h3>
+            <p class="text-slate-500 mt-2 text-sm">Seguimiento de tareas pendientes y administración de flujo de trabajo técnico.</p>
+        </div>
+        <div class="p-8 bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition">
+            <div class="text-blue-600 mb-4 text-2xl font-bold">03</div>
+            <h3 class="text-xl font-bold text-slate-800">Redes</h3>
+            <p class="text-slate-500 mt-2 text-sm">Monitoreo de infraestructura Cisco y Fortinet integrada.</p>
+        </div>
+    </div>
+</div>

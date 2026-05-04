@@ -1,0 +1,121 @@
+﻿@page "/admin/usuarios"
+@using TechNotes.Application.Users.DeleteUser
+@using TechNotes.Application.Users.GetUsers
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+@inject ISender Sender
+@*@attribute [Authorize]*@
+@inject NavigationManager Navigation
+@layout NoteLayout
+
+<div class="py-8 px-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900">Gestión de Usuarios</h1>
+            <p class="text-slate-500">Administra los accesos y roles del personal técnico de IMS-STOCK.</p>
+        </div>
+        <button @onclick="IrACrear" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-md transition-all flex items-center gap-2 w-fit">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
+            </svg>
+            Nuevo Usuario
+        </button>
+    </div>
+
+    @* Lista de Usuarios Dinámica *@
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @if (Usuarios == null || !Usuarios.Any())
+        {
+            <div class="col-span-full text-center py-20 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
+                <p class="text-slate-400">No hay usuarios registrados o cargando...</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var user in Usuarios)
+            {
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all group relative">
+                    @* Botón eliminar en la esquina *@
+                    <button @onclick="() => EliminarUsuario(user.Id)" class="absolute top-4 right-4 text-slate-300 hover:text-red-500 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg uppercase">
+                            @user.UserName.Substring(0, Math.Min(2, user.UserName.Length))
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900">@user.UserName</h3>
+                            <p class="text-[10px] text-slate-400 truncate w-32">@user.Email</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 border-t border-slate-50 pt-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Rol:</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold @(user.Role == "Admin" ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700")">
+                                @user.Role
+                            </span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-500">Estado:</span>
+                            <span class="@(user.IsActive ? "text-green-600" : "text-red-600") font-medium">
+                                @(user.IsActive ? "Activo" : "Inactivo")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    // Inicializamos con una lista vacía para evitar errores de null antes del primer render
+    private List<UserDto> Usuarios = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarUsuarios();
+    }
+
+    private async Task CargarUsuarios()
+    {
+        try 
+        {
+            // Asumiendo que GetUsersQuery devuelve el List directamente o un Result
+            var result = await Sender.Send(new GetUsersQuery());
+            
+            // Si tu Query devuelve un Result<List<UserDto>>, usa result.Value
+            Usuarios = result ?? new List<UserDto>(); 
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error cargando usuarios: {ex.Message}");
+        }
+        finally 
+        {
+            StateHasChanged();
+        }
+    }
+
+    private void IrACrear() => Navigation.NavigateTo("/admin/usuarios/nuevo");
+    
+    private async Task EliminarUsuario(string id)
+    {
+        // El confirm de JS es funcional, pero a veces Blazor Interactive se lleva mal con él.
+        // Si sigue fallando, prueba usar una variable 'bool mostrarConfirmar' en vez de JS.
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "¿Estás seguro de eliminar este usuario?");
+        
+        if (confirmed)
+        {
+            var result = await Sender.Send(new DeleteUserCommand(id));
+            if (result.IsSuccessful)
+            {
+                await CargarUsuarios();
+            }
+        }
+    }
+}

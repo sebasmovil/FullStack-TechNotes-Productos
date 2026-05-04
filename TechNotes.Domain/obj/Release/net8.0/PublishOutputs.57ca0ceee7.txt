@@ -1,0 +1,17 @@
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\TechNotes.Domain.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\TechNotes.Domain.deps.json
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\TechNotes.Domain.pdb
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.AspNetCore.Cryptography.Internal.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.AspNetCore.Cryptography.KeyDerivation.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.EntityFrameworkCore.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.EntityFrameworkCore.Abstractions.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Caching.Abstractions.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Caching.Memory.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.DependencyInjection.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Identity.Core.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Identity.Stores.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Logging.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Logging.Abstractions.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Options.dll
+c:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Release\net8.0\publish\Microsoft.Extensions.Primitives.dll

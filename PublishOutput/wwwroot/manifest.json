@@ -1,0 +1,17 @@
+{
+  "name": "IMS TechStock",
+  "short_name": "IMS Stock",
+  "description": "Sistema de Inventario y Notas Técnicas",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "favicon2.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}

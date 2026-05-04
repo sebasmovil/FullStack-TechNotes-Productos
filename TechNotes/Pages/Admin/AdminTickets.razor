@@ -1,0 +1,91 @@
+﻿@page "/admin/tickets"
+@attribute [Authorize(Roles = "Admin")]
+@using TechNotes.Domain.Tickects
+@inject ITicketRepository TicketRepo
+@inject IJSRuntime JS
+
+<div class="p-8 bg-slate-50 min-h-screen">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h2 class="text-3xl font-extrabold text-slate-800">Panel de Control - Tickets</h2>
+                <p class="text-slate-500">Monitoreo de solicitudes y firmas de conformidad.</p>
+            </div>
+            <button @onclick="CargarTickets" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition shadow-sm">
+                🔄 Actualizar
+            </button>
+        </div>
+
+        <div class="grid gap-6">
+            @if (tickets == null)
+            {
+                <p class="text-center py-10 text-slate-400">Cargando solicitudes...</p>
+            }
+            else if (!tickets.Any())
+            {
+                <div class="bg-white p-10 rounded-2xl text-center border-2 border-dashed border-slate-200">
+                    <span class="text-4xl">📭</span>
+                    <p class="mt-2 text-slate-500 font-medium">No hay tickets registrados aún.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var t in tickets)
+                {
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ID #@t.Id</span>
+                                    <h3 class="text-xl font-bold text-slate-800">@t.Title</h3>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold @(t.Status == "Pendiente" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700")">
+                                    @t.Status
+                                </span>
+                            </div>
+
+                            <p class="text-slate-600 mb-6">@t.Description</p>
+
+                            <div class="flex flex-wrap items-end justify-between gap-4 border-t pt-4">
+                                <div class="flex gap-4">
+                                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                        <p class="text-[9px] font-bold text-slate-400 uppercase mb-1">Tipo de Solicitud</p>
+                                        <span class="text-sm font-semibold">@(t.IsInsumoRequest ? "📦 Entrega de Insumo" : "🛠️ Asistencia Técnica")</span>
+                                    </div>
+                                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                        <p class="text-[9px] font-bold text-slate-400 uppercase mb-1">Solicitado por</p>
+                                        <span class="text-sm font-semibold text-indigo-600">@t.UserId</span>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(t.SignatureBase64))
+                                {
+                                    <div class="text-right">
+                                        <p class="text-[9px] font-bold text-slate-400 uppercase mb-1">Firma Digital</p>
+                                        <img src="@t.SignatureBase64" class="h-20 w-48 object-contain bg-slate-50 border border-slate-200 rounded-xl p-2 shadow-inner" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Ticket> tickets;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarTickets();
+    }
+
+    private async Task CargarTickets()
+    {
+        // Usamos el Repositorio directamente (o vía Query si prefieres seguir CQRS a rajatabla)
+        tickets = await TicketRepo.GetAllAsync();
+        StateHasChanged();
+    }
+}

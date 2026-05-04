@@ -1,0 +1,215 @@
+﻿
+@page "/admin/Ticket"
+@using TechNotes.Application.Tickects.CreateTicket
+@using TechNotes.Domain.Products
+@using TechNotes.Application.Products.GetProducts
+@inject ISender Sender
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<div class="max-w-2xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-md border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">Nueva Solicitud - Tickets</h2>
+
+    <EditForm Model="@ticketModel" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator />
+
+        @* --- Tipo de Solicitud --- *@
+        <div class="mb-5">
+            <label class="block text-sm font-medium text-gray-700 mb-2">¿Qué necesitas?</label>
+            <div class="grid grid-cols-2 gap-4">
+                <button type="button" @onclick='() => SetType("Technical")'
+                        class='p-3 border rounded-lg flex flex-col items-center transition-all @(ticketModel.Type == "Technical" ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200" : "border-gray-200 hover:bg-gray-50")'>
+                    <span class="text-xl">🛠️</span>
+                    <span class="text-sm font-semibold text-gray-700">Asistencia Técnica</span>
+                </button>
+                <button type="button" @onclick='() => SetType("Product")'
+                        class='p-3 border rounded-lg flex flex-col items-center transition-all @(ticketModel.Type == "Product" ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200" : "border-gray-200 hover:bg-gray-50")'>
+                    <span class="text-xl">📦</span>
+                    <span class="text-sm font-semibold text-gray-700">Producto Informática</span>
+                </button>
+            </div>
+        </div>
+
+        @* --- Asunto --- *@
+        <div class="mb-5">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Asunto</label>
+            <InputText @bind-Value="ticketModel.Subject" 
+                       placeholder='Ej: "Monitor no enciende"'
+                       class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-blue-500" />
+            <ValidationMessage For="@(() => ticketModel.Subject)" class="text-red-500 text-xs mt-1" />
+        </div>
+
+        @* --- Sección de Escaneo (Solo si es Producto) --- *@
+        @if (ticketModel.Type == "Product")
+        {
+            <div class="mb-5 border-l-4 border-indigo-500 pl-4 bg-indigo-50 p-4 rounded">
+                <label class="block text-sm font-bold text-indigo-900 mb-2">Asignación de Producto (Zebra)</label>
+                
+                <button type="button" @onclick="AbrirEscaner" 
+                        class="mb-3 flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm shadow-md hover:bg-indigo-700">
+                    Escanear Etiqueta
+                </button>
+
+                @* UBICACIÓN CLAVE: Aquí es donde se abrirá la cámara *@
+                <div id="reader" class="mb-3 overflow-hidden rounded-lg bg-black"></div>
+
+                <InputSelect @bind-Value="ticketModel.ProductId" 
+                             class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-blue-500">
+                    <option value="">-- Seleccione un producto --</option>
+                    @foreach (var prod in listaProductos)
+                    {
+                        <option value="@prod.Id">@prod.Nombre (S/N: @prod.Serie)</option>
+                    }
+                </InputSelect>
+            </div>
+        }
+
+        @* --- Descripción --- *@
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Descripción detallada</label>
+            <InputTextArea @bind-Value="ticketModel.Description" rows="4"
+                           class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-blue-500" />
+        </div>
+
+        @* --- Firma Digital --- *@
+       @* --- Firma Digital con Tailwind --- *@
+<div class="mb-6">
+    <label class="block text-sm font-semibold text-gray-700 mb-2 text-center uppercase tracking-wider">
+        Firma de Conformidad
+    </label>
+    
+    <div class="relative border-2 border-dashed border-blue-200 rounded-2xl bg-slate-50 p-3 shadow-inner group hover:border-blue-400 transition-colors">
+        
+        @* El Canvas con Tailwind *@
+        <canvas id="signature-pad" 
+                class="w-full h-48 bg-white rounded-xl shadow-sm border border-gray-100">
+        </canvas>
+
+        @* Botón de limpiar posicionado en la esquina *@
+        <button type="button" 
+                @onclick="LimpiarFirma" 
+                class="absolute bottom-5 right-5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white px-3 py-1 rounded-full text-xs font-bold transition-all shadow-sm">
+            BORRAR FIRMA
+        </button>
+    </div>
+    
+    <p class="text-center text-[10px] text-gray-400 mt-2">
+        Al firmar, usted acepta los términos de recepción del equipo.
+    </p>
+</div>
+
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg transition-colors">
+            Enviar Solicitud
+        </button>
+    </EditForm>
+</div>
+
+@code {
+    private TicketRequest ticketModel = new() { Type = "Technical" };
+    private List<Product> listaProductos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+    }
+
+    // INICIALIZACIÓN DE LIBRERÍAS JS
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Inicializa la firma apenas carga la página
+            try {
+                await JS.InvokeVoidAsync("signaturePad.init", "signature-pad");
+            } catch { /* Evita que rompa si no encuentra el elemento */ }
+        }
+    }
+
+    private async Task CargarProductos()
+    {
+        var result = await Sender.Send(new GetProductsQuery());
+        if (result.IsSuccessful && result.Value != null)
+        {
+            listaProductos = result.Value.Select(p => new Product 
+            { 
+                Id = p.Id, 
+                Nombre = p.Nombre, 
+                Serie = p.Serie,
+                Stock = p.Stock
+            }).ToList();
+        }
+    }
+
+    private void SetType(string type) => ticketModel.Type = type;
+
+    private async Task AbrirEscaner() 
+    { 
+        // Pasamos el ID del div "reader"
+        try 
+    {
+        // Forzamos a Blazor a que se asegure de haber dibujado el div 'reader'
+        StateHasChanged(); 
+        
+        // Un pequeño retraso para que el navegador registre el nuevo DIV
+        await Task.Delay(100); 
+
+        await JS.InvokeVoidAsync("barcodeScanner.startScanning", "reader", DotNetObjectReference.Create(this)); 
+    }
+    catch (Exception ex)
+    {
+        // Esto evita que la APP se trabe. Si falla, solo lo vemos en la consola de Docker.
+        await JS.InvokeVoidAsync("console.error", "No se pudo iniciar el escáner: " + ex.Message);
+    }
+    }
+    
+    [JSInvokable]
+    public void OnCodeScanned(string code)
+    {
+        var prod = listaProductos.FirstOrDefault(x => x.Serie == code);
+        if (prod != null)
+        {
+            ticketModel.ProductId = prod.Id;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LimpiarFirma() => await JS.InvokeVoidAsync("signaturePad.clear");
+
+    private async Task HandleSubmit()
+    {
+       // Capturamos la firma del canvas
+    ticketModel.FirmaBase64 = await JS.InvokeAsync<string>("signaturePad.getSignature");
+
+    if (string.IsNullOrEmpty(ticketModel.FirmaBase64)) {
+        await JS.InvokeVoidAsync("Swal.fire", "Error", "La firma es obligatoria", "error");
+        return;
+    }
+
+    // Enviamos el comando al Mediator
+    var command = new CreateTicketCommand(
+        ticketModel.Subject,
+        ticketModel.Description,
+        "ID_DEL_USUARIO_ACTUAL", // Aquí usa el ID del usuario logueado
+        ticketModel.ProductId,
+        ticketModel.FirmaBase64
+    );
+
+    var result = await Sender.Send(command);
+
+    if (result.IsSuccessful) {
+        await JS.InvokeVoidAsync("Swal.fire", "Éxito", "Ticket creado y stock descontado", "success");
+        Navigation.NavigateTo("/");
+    } else {
+        await JS.InvokeVoidAsync("Swal.fire", "Error", result.ErrorMessage, "error");
+    }
+    }
+
+    public class TicketRequest
+    {
+        public string Type { get; set; } = "Technical";
+        public string Subject { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public int? ProductId { get; set; }
+        public string? FirmaBase64 { get; set; }
+    }
+}

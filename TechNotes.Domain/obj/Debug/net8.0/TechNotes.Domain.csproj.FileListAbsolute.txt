@@ -1,0 +1,12 @@
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Debug\net8.0\TechNotes.Domain.deps.json
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Debug\net8.0\TechNotes.Domain.dll
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\bin\Debug\net8.0\TechNotes.Domain.pdb
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\TechNotes.Domain.csproj.AssemblyReference.cache
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\TechNotes.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\TechNotes.Domain.AssemblyInfoInputs.cache
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\TechNotes.Domain.AssemblyInfo.cs
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\TechNotes.Domain.csproj.CoreCompileInputs.cache
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\TechNotes.Domain.dll
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\refint\TechNotes.Domain.dll
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\TechNotes.Domain.pdb
+C:\Users\dguzman\Desktop\FullStack\TechNotes.Domain\obj\Debug\net8.0\ref\TechNotes.Domain.dll

@@ -1,0 +1,75 @@
+﻿@page "/notes"
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using TechNotes.Application.Notes
+@using TechNotes.Application.Notes
+@using MediatR
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager NavigationManager
+@inject ISender Sender
+
+<PageTitle>Mis Tareas</PageTitle>
+
+<div class="mx-auto max-w-screen-xl px-4 py-8">
+    <h1 class="text-2xl font-bold text-slate-800 mb-6">Mis Tareas</h1>
+
+    @if (notes == null)
+    {
+        <p class="text-slate-500 italic">Cargando tareas...</p>
+    }
+    else if (!notes.Any())
+    {
+        <p class="text-slate-500">No tienes tareas pendientes.</p>
+    }
+    else
+    {
+        <div class="grid gap-4">
+            @foreach (var note in notes)
+            {
+                <div class="p-4 border rounded-lg bg-white shadow-sm">
+                    <h3 class="font-bold">@note.Title</h3>
+                    <p class="text-sm text-slate-600">@note.Content</p>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<NoteResponse>? notes;
+    private string? userId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 1. Obtenemos el estado de autenticación
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        // 2. Verificamos si el usuario está logueado
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            // 3. Extraemos el ID del usuario de los Claims
+            userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            
+            if (!string.IsNullOrEmpty(userId))
+            {
+                try 
+                {
+                    // 4. Pedimos las notas al servidor usando MediatR
+                    var result = await Sender.Send(new GetNotesQuery(userId));
+                    notes = result?.Value?.ToList() ?? new List<NoteResponse>();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error al cargar notas: {ex.Message}");
+                    notes = new List<NoteResponse>();
+                }
+            }
+        }
+        else
+        {
+            // 5. Si NO está logueado, lo mandamos al login para que no se trabe
+            NavigationManager.NavigateTo("/login");
+        }
+    }
+}

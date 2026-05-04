@@ -1,0 +1,28 @@
+services:
+  sqlserver-ims:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver-ims
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=TuPasswordSeguro123!
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'TuPasswordSeguro123!' -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  app-technotes:
+    build:
+      context: .  # IMPORTANTE: Punto (.) para que vea todas las carpetas de la solución
+      dockerfile: TechNotes/Dockerfile
+    depends_on:
+      sqlserver-ims:
+        condition: service_healthy
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sqlserver-ims;Database=TechNotesDB;User Id=sa;Password=TuPasswordSeguro123!;TrustServerCertificate=True
+      - ASPNETCORE_URLS=http://+:8080
+    ports:
+      - "8080:8080"

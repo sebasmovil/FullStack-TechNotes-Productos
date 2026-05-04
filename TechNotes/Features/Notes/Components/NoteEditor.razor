@@ -1,0 +1,108 @@
+﻿@page "/note-editor"
+@page "/note-editor/{NoteId:int}"
+@rendermode InteractiveServer
+@attribute [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+@inject ISender Sender
+@inject NavigationManager NavigationManager
+
+<div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-lg">
+        @if (isEditMode && Note is not null)
+        {
+            <PageTitle>Editar tarea</PageTitle>
+            <div class="mb-8">
+                <h1 class="text-center text-2xl font-bold text-indigo-600 sm:text-3xl">Editar Tarea</h1>
+                <p class="mx-auto mt-4 max-w-md text-center text-gray-500">
+                    Editando: @Note.Title
+                </p>
+            </div>
+        }
+        else
+        {
+            <PageTitle>Crear tarea</PageTitle>
+            <div class="mb-8">
+                <h1 class="text-center text-2xl font-bold text-indigo-600 sm:text-3xl">Crear Nueva Tarea</h1>
+            </div>
+        }
+
+        @if (Note is not null)
+        {
+            <EditForm Model="Note" OnValidSubmit="HandleSubmit" >
+                
+                <div>
+                    <InputText @bind-Value="Note.Title" placeholder="Título" class="w-full rounded-lg border-gray-200 p-4 text-sm shadow-sm" />
+                </div>
+
+                <div>
+                    <InputTextArea @bind-Value="Note.Content" placeholder="Contenido..." rows="6" class="w-full rounded-lg border-gray-200 p-4 text-sm shadow-sm" />
+                </div>
+
+                <button type="submit" class="block w-full rounded-lg bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700">
+                    @(isEditMode ? "Actualizar Tarea" : "Crear Tarea")
+                </button>
+            </EditForm>
+
+            @if (isEditMode)
+            {
+                @* El FormName aquí debe ser diferente al de arriba *@
+                <EditForm Model="Note" OnSubmit="DeleteNote" >
+                    
+                    <button type="submit" class="block w-full rounded-lg bg-red-600 px-5 py-3 text-sm font-medium text-white hover:bg-red-700">
+                        Eliminar Tarea
+                    </button>
+                </EditForm>
+            }
+        }
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="mt-4 rounded-lg bg-red-50 p-4 text-red-700 border border-red-200">
+                @errorMessage
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool isEditMode => NoteId != null;
+    private string errorMessage = string.Empty;
+
+    // Eliminamos el atributo de aquí para manejarlo más limpiamente
+    private NoteModel Note { get; set; } = new();
+
+    [Parameter]
+    public int? NoteId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Solo cargamos de la DB si es edición y no tenemos datos aún
+        if (NoteId is not null && (Note == null || Note.Id == 0))
+        {
+            var result = await Sender.Send(new GetNoteByIdQuery { Id = (int)NoteId });
+            if (result.IsSuccessful)
+            {
+                Note = result.Value.Adapt<NoteModel>();
+                Note.Id = (int)NoteId;
+            }
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        // Aseguramos que el ID esté en el comando si es edición
+        var result = isEditMode 
+            ? await Sender.Send(Note.Adapt<UpdateNoteCommand>()) 
+            : await Sender.Send(Note.Adapt<CreateNoteCommand>());
+
+        if (result.IsSuccessful) NavigationManager.NavigateTo("/notes", forceLoad: true);
+        else errorMessage = result.ErrorMessage ?? "Error al procesar";
+    }
+
+    private async Task DeleteNote()
+    {
+        if (NoteId == null) return;
+        var result = await Sender.Send(new DeleteNoteCommand { Id = (int)NoteId });
+        if (result.IsSuccessful) NavigationManager.NavigateTo("/notes");
+        else errorMessage = result.ErrorMessage ?? "Error al eliminar";
+    }
+}

@@ -1,0 +1,114 @@
+﻿@page "/admin/usuarios/nuevo"
+@using TechNotes.Application.Users.CreateUser
+@inject ISender Sender
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+@layout NoteLayout
+
+<div class="py-8 px-4 max-w-2xl mx-auto">
+    @* Botón Volver *@
+    <button @onclick='() => Navigation.NavigateTo("/admin/usuarios")' class="text-slate-500 hover:text-slate-700 mb-4 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Volver a la lista
+    </button>
+
+    <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+        <h1 class="text-2xl font-bold text-slate-900 mb-6">Crear Nuevo Usuario</h1>
+        
+        @if (!string.IsNullOrEmpty(mensajeError))
+        {
+            <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded text-sm">
+                @mensajeError
+            </div>
+        }
+
+        <EditForm Model="@command" OnValidSubmit="GuardarUsuario">
+            <DataAnnotationsValidator />
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nombre de Usuario</label>
+                    <InputText @bind-Value="command.UserName" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ej: diego.guzman" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Correo Electrónico</label>
+                    <InputText @bind-Value="command.Email" type="email" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="correo@empresa.com" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Contraseña Temporal</label>
+                    <InputText @bind-Value="command.Password" type="password" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="********" />
+                    <p class="text-[10px] text-slate-400 mt-1 italic">Mínimo 8 caracteres, mayúscula, número y símbolo.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Rol de Acceso</label>
+                    <InputSelect @bind-Value="command.Role" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                        <option value="Usuario">Usuario (Tickets)</option>
+                        <option value="Tecnico">Técnico (IT)</option>
+                        <option value="Admin">Administrador</option>
+                    </InputSelect>
+                </div>
+
+                <button type="submit" disabled="@estaCargando" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg mt-6 transition-colors disabled:bg-blue-300">
+                    @(estaCargando ? "Guardando..." : "Guardar Usuario")
+                </button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private CreateUserCommand command = new() { Role = "Usuario" }; // Valor por defecto
+    private string? mensajeError;
+    private bool estaCargando = false;
+
+    private async Task GuardarUsuario()
+{
+    try 
+    {
+        estaCargando = true;
+        mensajeError = null;
+
+        var result = await Sender.Send(command);
+
+        if (result.IsSuccessful)
+        {
+            // --- NUEVO: Cartel de éxito con SweetAlert2 ---
+            await JS.InvokeVoidAsync("Swal.fire", new {
+                title = "¡Usuario Guardado!",
+                text = $"El usuario {command.UserName} se creó con éxito.",
+                icon = "success",
+                timer = 2000,
+                showConfirmButton = false
+            });
+
+            // Esperamos a que el usuario vea el mensaje
+            await Task.Delay(2000); 
+            
+            Navigation.NavigateTo("/admin/usuarios");
+        }
+        else
+        {
+            mensajeError = result.ErrorMessage ?? "Error inesperado al crear el usuario.";
+            
+            // Opcional: También podrías mostrar un SweetAlert de error aquí
+            await JS.InvokeVoidAsync("Swal.fire", "Error", mensajeError, "error");
+        }
+    }
+    catch (Exception ex)
+    {
+        mensajeError = "Error de conexión con el servidor.";
+        await JS.InvokeVoidAsync("Swal.fire", "Error Crítico", mensajeError, "error");
+        Console.WriteLine(ex.Message);
+    }
+    finally 
+    {
+        estaCargando = false;
+    }
+}
+}

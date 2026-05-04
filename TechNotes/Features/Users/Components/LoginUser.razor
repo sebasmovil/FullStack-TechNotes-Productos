@@ -1,0 +1,120 @@
+﻿@page "/login"
+@using Microsoft.AspNetCore.Antiforgery
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using TechNotes.Application.Users.LoginUser
+@using TechNotes.Features.Users
+@attribute [AllowAnonymous]
+@inject ISender Sender
+@inject NavigationManager NavigationManager
+
+@* Importante: RenderMode debe ser interactivo para que HandleSubmit funcione sin refrescar *@
+@rendermode InteractiveServer
+
+<div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-lg">
+        <div class="mb-8 text-center">
+            <h1 class="text-2xl font-bold text-indigo-600 sm:text-3xl">Inicio de sesión</h1>
+            <p class="mt-4 text-gray-500">Inicia en Ims-IT</p>
+        </div>
+
+        @if (registrationSuccess)
+        {
+            <div class="mb-4 p-4 rounded-lg bg-green-50 border border-green-200 flex items-center">
+                <svg class="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <span class="text-green-800 font-medium">¡Registro completado! Ya puedes iniciar sesión.</span>
+            </div>
+        }
+
+        @* CAMBIO CLAVE: Usamos OnValidSubmit pero dejamos que Blazor maneje el estado interno.
+           Quitamos el 'method="post"' para evitar conflictos con el circuito de SignalR en local.
+        *@
+        <EditForm Model="LoginUserModel" 
+                  OnValidSubmit="HandleSubmit" 
+                  FormName="LoginUserForm"
+                  class="mb-0 space-y-4 rounded-lg p-8 shadow-lg bg-white">
+            
+            <AntiforgeryToken />
+            <DataAnnotationsValidator />
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Usuario</label>
+                <InputText @bind-Value="LoginUserModel.UserName" 
+                           class="w-full rounded-lg border-gray-200 p-4 text-sm shadow-sm focus:ring-indigo-500" 
+                           placeholder="dguzman" />
+                <ValidationMessage For="() => LoginUserModel.UserName" class="text-red-600 text-sm" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Contraseña</label>
+                <InputText type="password" @bind-Value="LoginUserModel.Password" 
+                           class="w-full rounded-lg border-gray-200 p-4 text-sm shadow-sm focus:ring-indigo-500" 
+                           placeholder="********" />
+                <ValidationMessage For="() => LoginUserModel.Password" class="text-red-600 text-sm" />
+            </div>
+
+            <button type="submit" class="w-full rounded-lg bg-indigo-600 px-5 py-3 text-white font-medium hover:bg-indigo-700 transition shadow-md">
+                Entrar
+            </button>
+        </EditForm>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="mt-4 p-4 bg-red-50 text-red-700 rounded-lg border border-red-200 shadow-sm">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    <span>@errorMessage</span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+
+@code {
+    [SupplyParameterFromQuery] public bool registrationSuccess { get; set; }
+
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+    [SupplyParameterFromForm] public LoginUserModel LoginUserModel { get; set; } = new();
+    private string errorMessage = string.Empty;
+
+    async Task HandleSubmit()
+    {
+        errorMessage = string.Empty;
+        var command = new LoginUserCommand
+        {
+            Username = LoginUserModel.UserName,
+            Password = LoginUserModel.Password
+        };
+
+        try 
+        {
+            var result = await Sender.Send(command);
+            
+            if (result.IsSuccessful)
+            {
+                // ÉXITO: Mandamos a la raíz para evitar errores de ruta inexistente
+                // forceLoad: true es CLAVE para que la cookie de sesión se active
+                NavigationManager.NavigateTo("/", forceLoad: true);
+            }
+            else
+            {
+                errorMessage = "Nombre de usuario o contraseña incorrectos.";
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // Si Blazor se queja de las cabeceras, forzamos la entrada igual
+            NavigationManager.NavigateTo("/", true);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error de conexión con el servidor.";
+            Console.WriteLine($"Error crítico: {ex.Message}");
+        }
+    }
+}

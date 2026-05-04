@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TechNotes.Domain\TechNotes.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Abstractions\" />
+    <Folder Include="Abstractions\RequestHandling\" />
+    <Folder Include="Authentication\" />
+    <Folder Include="Notes\" />
+    <Folder Include="Notes\CreateNote\" />
+    <Folder Include="Notes\DeleteNote\" />
+    <Folder Include="Notes\GetNoteById\" />
+    <Folder Include="Notes\GetNotes\" />
+    <Folder Include="Notes\UpdateNote\" />
+    <Folder Include="Products\DeleteProduct\" />
+    <Folder Include="Products\GetProducts\" />
+    <Folder Include="Products\ImportProduct\" />
+    <Folder Include="Tickects\" />
+    <Folder Include="Tickects\CreateTicket\" />
+    <Folder Include="Users\CreateUser\" />
+    <Folder Include="Users\DeleteUser\" />
+    <Folder Include="Users\LoginUser\" />
+    <Folder Include="Users\RegisterUser\" />
+    <Folder Include="Users\UpdateUser\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.0" />
+    <PackageReference Include="Mapster" Version="7.4.0" />
+    <PackageReference Include="MediatR" Version="14.1.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.3" />
+  </ItemGroup>
+
+</Project>

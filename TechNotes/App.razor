@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    @* Tailwind y estilos *@
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="TechNotes.styles.css" />
+    <link rel="icon" type="image/png" href="favicon2.png" />
+    <HeadOutlet />
+</head>
+
+<body class="bg-gray-50">
+    @* El AntiforgeryToken es vital para que el login no de Error 400 *@
+    <AntiforgeryToken /> 
+    
+    @* Renderizamos las rutas en modo servidor interactivo *@
+    <Routes @rendermode="RenderMode.InteractiveServer" />
+
+    <script src="_framework/blazor.web.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="js/barcodeScanner.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    <script src="js/signature.js"></script>
+    @* Registro del Service Worker para PWA *@
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(function(reg) { console.log('PWA: Service Worker registrado'); })
+                    .catch(function(err) { console.log('PWA: Falló el registro', err); });
+            });
+        }
+    </script>
+</body>
+
+</html>
