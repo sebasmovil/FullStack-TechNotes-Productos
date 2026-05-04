@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TechNotes")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+985f84f1c701484ecd11f37046983e247e8155ed")]
 [assembly: System.Reflection.AssemblyProductAttribute("TechNotes")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TechNotes")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
